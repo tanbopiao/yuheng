@@ -116,6 +116,17 @@ python3 -m unittest discover -s tests -v
 
 > 详细论述见 [docs/architecture.md](docs/architecture.md) 与技术随笔《从单层能力到闭环治理》。
 
+## 联邦记忆池
+
+玉衡与火斗云官网、四大开源阵地互为镜像、彼此回链，构成一个**联邦记忆池**：官网是叙事入口，四家仓库是代码真身，任一阵地都是完整真相，一处生长、四处同步。
+
+- 技术随笔《从单层能力到闭环治理》：<https://www.huodouai.com/closed-loop-governance.html>
+- 火斗云官网：<https://www.huodouai.com>
+- AtomGit：<https://atomgit.com/zongyuangen/yuheng>
+- GitHub：<https://github.com/tanbopiao/yuheng>
+- Gitee：<https://gitee.com/huodou-cloud-intelligence-aios/yuheng>
+- 魔搭 ModelScope：<https://modelscope.cn/zongyuanroot/yuheng>
+
 ## License
 
 MIT
