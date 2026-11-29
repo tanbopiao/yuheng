@@ -1,0 +1,9 @@
+[project]
+name = "yuheng"
+version = "0.1.0"
+description = "玉衡（玉衡齐政，七政有常）"
+requires-python = ">=3.9"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
