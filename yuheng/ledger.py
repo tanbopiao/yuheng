@@ -71,6 +71,28 @@ class TruthLedger:
                 out.append(r)
         return out
 
+    def get(self, seq: int) -> dict | None:
+        for r in self._rows:
+            if r["seq"] == seq:
+                return r
+        return None
+
+    def latest_by(self, field: str) -> dict | None:
+        """取 payload 中含某字段的最新一条。"""
+        for r in reversed(self._rows):
+            if field in r.get("payload", {}):
+                return r
+        return None
+
+    def stats(self) -> dict:
+        from collections import Counter
+        c = Counter(r["kind"] for r in self._rows)
+        return {"total": len(self._rows), **{k: c.get(k, 0) for k in KINDS}}
+
+    def export(self) -> list[dict]:
+        """导出全部条目（只读副本，供备份/对账）。"""
+        return [dict(r) for r in self._rows]
+
     # ---------- 写：只有 append ----------
     def append(self, kind: str, payload: dict, corrects: int | None = None) -> dict:
         if kind not in KINDS:

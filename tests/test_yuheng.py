@@ -131,5 +131,80 @@ class TestGateway(unittest.TestCase):
         self.assertFalse(MemoryGateway(ledger, fence, reloaded).health()["audit"]["ok"])
 
 
+class TestLedgerPlus(unittest.TestCase):
+    def test_get_stats_latest_export(self):
+        _, _, ledger, _ = fresh()
+        ledger.append(FACT, {"event": "a", "topic": "巡检"})
+        ledger.append(PLAN, {"plan": "b"})
+        ledger.append(FACT, {"event": "c"})
+        self.assertEqual(ledger.get(2)["kind"], PLAN)
+        self.assertIsNone(ledger.get(99))
+        st = ledger.stats()
+        self.assertEqual(st["total"], 3)
+        self.assertEqual(st[FACT], 2)
+        self.assertEqual(st[PLAN], 1)
+        self.assertEqual(ledger.latest_by("topic")["payload"]["topic"], "巡检")
+        self.assertEqual(len(ledger.export()), 3)
+
+
+class TestSealRecovery(unittest.TestCase):
+    def test_recover_after_reload(self):
+        tmp, _, ledger, _ = fresh()
+        seals = seal_mod.SealRegistry(ledger)
+        seals.register("doc", b"v1", note="初版")
+        # 模拟重启：新账本实例 + 新 SealRegistry，封存记录应从账本恢复
+        ledger2 = TruthLedger(tmp / "ledger.jsonl")
+        seals2 = seal_mod.SealRegistry(ledger2)
+        self.assertTrue(seals2.verify("doc", b"v1")["ok"])
+        self.assertFalse(seals2.verify("doc", b"v2")["ok"])
+        self.assertEqual(len(seals2.list_sealed()), 1)
+
+
+class TestFencePlus(unittest.TestCase):
+    def test_load_save_list_remove(self):
+        import json
+        tmp, fence, _, _ = fresh()
+        fence.add("a.*", fence_mod.DENY, "x")
+        fence.add("b.*", fence_mod.ALLOW)
+        p = tmp / "rules.json"
+        fence.save_rules(p)
+        self.assertEqual(len(fence.list_rules()), 2)
+        f2 = fence_mod.GovernanceFence()
+        f2.load_rules(json.loads(p.read_text(encoding="utf-8")))
+        self.assertEqual(f2.check("a.1")["verdict"], fence_mod.DENY)
+        self.assertEqual(f2.check("b.1")["verdict"], fence_mod.ALLOW)
+        self.assertEqual(f2.remove("a.*"), 1)
+        self.assertEqual(len(f2.list_rules()), 1)
+
+
+class TestAuditPlus(unittest.TestCase):
+    def test_tail_stats(self):
+        _, fence, ledger, chain = fresh()
+        gw = MemoryGateway(ledger, fence, chain)
+        gw.write(FACT, {"event": "x"}, topic="t")
+        gw.write(FACT, {"event": "y"}, topic="t")
+        self.assertEqual(len(chain.tail(1)), 1)
+        self.assertEqual(len(chain.tail(10)), 2)
+        st = chain.stats()
+        self.assertEqual(st["total"], 2)
+        self.assertIn("write", st["by_action"])
+
+
+class TestGatewayPlus(unittest.TestCase):
+    def test_write_many_and_read_types(self):
+        _, fence, ledger, chain = fresh()
+        gw = MemoryGateway(ledger, fence, chain)
+        receipts = gw.write_many([
+            {"kind": FACT, "payload": {"event": "a"}, "topic": "t"},
+            {"kind": PLAN, "payload": {"plan": "b"}, "topic": "t"},
+            {"kind": INFERENCE, "payload": {"guess": "c"}, "topic": "t"},
+        ])
+        self.assertEqual(len(receipts), 3)
+        self.assertTrue(all(r["ok"] for r in receipts))
+        self.assertEqual(len(gw.read_facts()), 1)
+        self.assertEqual(len(gw.read_plans()), 1)
+        self.assertEqual(len(gw.read_inferences()), 1)
+
+
 if __name__ == "__main__":
     unittest.main()

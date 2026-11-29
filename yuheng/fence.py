@@ -53,3 +53,26 @@ class GovernanceFence:
 
     def is_autonomous(self, action: str) -> bool:
         return self.check(action)["verdict"] == ALLOW
+
+    def remove(self, pattern: str) -> int:
+        """移除指定 pattern 的规则，返回移除条数。"""
+        before = len(self.rules)
+        self.rules = [r for r in self.rules if r.pattern != pattern]
+        return before - len(self.rules)
+
+    def list_rules(self) -> list[dict]:
+        return [{"pattern": r.pattern, "verdict": r.verdict, "reason": r.reason} for r in self.rules]
+
+    def load_rules(self, rules: list[dict]) -> "GovernanceFence":
+        """从规则列表批量装载（追加到现有规则之后）。"""
+        for r in rules:
+            self.add(r["pattern"], r.get("verdict", ALLOW), r.get("reason", ""))
+        return self
+
+    def save_rules(self, path: str | Path) -> None:
+        """规则表持久化为 JSON（配置化，便于版本管理）。"""
+        import json
+        from pathlib import Path as _Path
+        _Path(path).write_text(
+            json.dumps(self.list_rules(), ensure_ascii=False, indent=2), encoding="utf-8"
+        )

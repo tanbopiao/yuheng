@@ -32,6 +32,14 @@ class SealRegistry:
     def __init__(self, ledger: TruthLedger):
         self.ledger = ledger
         self._sealed: dict[str, dict] = {}
+        # 从账本恢复封存记录：重启后仍可校验，不依赖内存常驻
+        for e in ledger.facts():
+            p = e.get("payload", {})
+            if p.get("event") == "seal.register":
+                self._sealed[p["asset_id"]] = {
+                    "asset_id": p["asset_id"], "alg": p.get("alg", "sha256"),
+                    "hash": p["hash"], "size": p.get("size"), "note": p.get("note", ""),
+                }
 
     def register(self, asset_id: str, data: bytes, note: str = "") -> dict:
         rec = {
@@ -62,6 +70,13 @@ class SealRegistry:
                 "sealed_hash": rec["hash"], "current_hash": current,
             })
         return {"ok": not drifted, "asset_id": asset_id, "drifted": drifted}
+
+    def list_sealed(self) -> list[dict]:
+        return [dict(v) for v in self._sealed.values()]
+
+    def verify_file(self, asset_id: str, path: str | Path) -> dict:
+        """按文件路径复验封存哈希。"""
+        return self.verify(asset_id, Path(path).read_bytes())
 
     def snapshot(self) -> str:
         """锁档册自身的可验证快照（供冷备/对外出示）。"""

@@ -55,9 +55,19 @@ class MemoryGateway:
         })
         return {"ok": True, "verdict": "ALLOWED", "ledger_seq": entry["seq"]}
 
+    def write_many(self, items: list[dict]) -> list[dict]:
+        """批量写：逐条过同一网关，任一条被拦不影响其他。返回逐条回执。"""
+        return [self.write(it["kind"], it.get("payload", {}), it.get("topic", "general")) for it in items]
+
     # ---------- 读：不设门禁 ----------
     def read_facts(self) -> list[dict]:
         return self.ledger.facts()
+
+    def read_plans(self) -> list[dict]:
+        return [r for r in self.ledger.entries if r["kind"] == PLAN]
+
+    def read_inferences(self) -> list[dict]:
+        return [r for r in self.ledger.entries if r["kind"] == INFERENCE]
 
     def read_all(self) -> tuple[dict, ...]:
         return self.ledger.entries

@@ -54,6 +54,15 @@ class AuditChain:
                 out.append(r)
         return out
 
+    def tail(self, n: int = 10) -> list[dict]:
+        """最近 n 条审计事件（只读副本）。"""
+        return [dict(r) for r in self._rows[-n:]]
+
+    def stats(self) -> dict:
+        from collections import Counter
+        c = Counter(r["action"] for r in self._rows)
+        return {"total": len(self._rows), "by_action": dict(c)}
+
     def verify(self) -> dict:
         prev = "GENESIS"
         for r in self._rows:
