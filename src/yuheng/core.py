@@ -18,3 +18,6 @@ def govern(affairs: Dict[str, Any], expect: Dict[str, Any] | None = None) -> Dic
         else:
             aligned.append(name)
     return {"aligned": aligned, "deviations": deviations, "in_order": not deviations}
+
+DISPATCH = {"govern": govern}
+TOOLS_META = {"govern": {"desc": "玉衡齐政（七政校准）", "schema": {"type": "object", "properties": {"affairs": {"type": "object"}, "expect": {"type": "object"}}, "required": ["affairs"]}}}
