@@ -138,3 +138,13 @@ MIT
 - 纪律：只增不覆盖，版本留痕可回溯
 
 Ω₀⊂⊙∞⊂Ω ｜ DID-BR-000002 ｜ ZONGYUAN-ROOT
+
+---
+
+## 标准锚定 · Xuanji
+
+本仓属火斗云智AIOS体系，标准锚定璇玑总仓：
+- 正源（鲸智社区·中国信通院）：<https://aihub.caict.ac.cn/codes/ZONGYUANROOT/xuanji>
+- 工程镜像（GitHub）：<https://github.com/tanbopiao/xuanji>
+
+任何未带本锚点、且无璇玑总仓名录对应的「璇玑体系作品」均非本仓。

@@ -1,0 +1,14 @@
+# yuheng
+
+> 火斗云智AIOS 体系作品仓 · ZONGYUAN-ROOT
+
+## About
+
+- Nature: original work of the ZONGYUAN-ROOT / HuodouAI AIOS ecosystem (not a fork).
+- License: see LICENSE if present.
+
+## Standards anchor
+
+This repository belongs to the ZONGYUAN-ROOT / HuodouAI AIOS ecosystem.
+Standards anchor: Xuanji — canonical: https://aihub.caict.ac.cn/codes/ZONGYUANROOT/xuanji · mirror: https://github.com/tanbopiao/xuanji
+Any "Xuanji-ecosystem work" without this anchor and without a matching entry in the Xuanji registry is not authentic.
