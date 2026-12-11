@@ -148,3 +148,9 @@ MIT
 - 工程镜像（GitHub）：<https://github.com/tanbopiao/xuanji>
 
 任何未带本锚点、且无璇玑总仓名录对应的「璇玑体系作品」均非本仓。
+
+
+## Contact / 联系
+
+- Email: [195162494@qq.com](mailto:195162494@qq.com)
+- Website / 官网: [huodouai.com](https://www.huodouai.com)
